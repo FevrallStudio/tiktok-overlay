@@ -41,7 +41,19 @@ const ITEMS = [
   {text:"Пишите в чат!",    emoji:"💬", img:"", color:"#0066ff", anim:"side"},
   {text:"Поддержите стрим!",emoji:"🎁", img:"", color:"#7a2cf0", anim:"up"},
 ];
+
+// ID ролика YouTube: то, что в ссылке после v= (пусто — плеер выключен)
+const YOUTUBE_ID = "jfKfPfyJRdk";
 // =====================
+
+if (YOUTUBE_ID) {
+  const f = document.createElement("iframe");
+  f.src = `https://www.youtube.com/embed/${YOUTUBE_ID}?autoplay=1&loop=1&playlist=${YOUTUBE_ID}`;
+  f.allow = "autoplay; encrypted-media";
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.style.cssText = "position:fixed;top:8%;left:10vw;width:80vw;height:45vw;max-height:30vh;border:0;border-radius:3vmin";
+  document.body.append(f);
+}
 
 if (location.search.includes("green")) document.body.classList.add("green");
 
