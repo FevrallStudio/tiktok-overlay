@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Музыка на стриме</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+  iframe{width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<script>
+// ID роликов YouTube через запятую, без пробелов
+const YOUTUBE_ID = "ПЕСНЯ1,ПЕСНЯ2,ПЕСНЯ3";
+
+const [first, ...rest] = YOUTUBE_ID.split(",");
+const list = rest.length ? rest.join(",") : first;
+const f = document.createElement("iframe");
+f.src = `https://www.youtube.com/embed/${first}?autoplay=1&loop=1&playlist=${list}`;
+f.allow = "autoplay; encrypted-media";
+f.referrerPolicy = "strict-origin-when-cross-origin";
+document.body.append(f);
+</script>
+</body>
+</html>
