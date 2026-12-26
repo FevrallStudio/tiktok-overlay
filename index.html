@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оверлей для TikTok LIVE</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:transparent;
+    font-family:"Arial Black","Segoe UI",sans-serif}
+  body.green{background:#00ff00}
+  .card{position:fixed;left:50%;bottom:22%;translate:-50% 0;display:flex;flex-direction:column;
+    align-items:center;gap:2vmin;text-align:center;width:90vw}
+  .icon{font-size:22vmin;line-height:1;animation:beat .7s ease-in-out infinite alternate}
+  img.icon{width:45vmin;height:auto}
+  .text{font-size:7vmin;color:#fff;background:var(--c);padding:2vmin 4vmin;border-radius:4vmin;
+    border:.8vmin solid #fff}
+  .up{animation:up .7s cubic-bezier(.2,1.5,.4,1) both}
+  .side{animation:side .7s cubic-bezier(.2,1.4,.4,1) both}
+  .pop{animation:pop .6s cubic-bezier(.2,1.8,.4,1) both}
+  .out{animation:out .45s ease-in forwards}
+  .fly{position:fixed;bottom:-10vh;font-size:8vmin;animation:fly 2.8s ease-out forwards}
+  @keyframes up{from{transform:translateY(100vh)}}
+  @keyframes side{from{transform:translateX(-120vw) rotate(-25deg)}}
+  @keyframes pop{from{transform:scale(0) rotate(20deg)}}
+  @keyframes out{to{transform:scale(0);opacity:0}}
+  @keyframes beat{to{transform:scale(1.18) rotate(6deg)}}
+  @keyframes fly{to{transform:translateY(-95vh) rotate(40deg);opacity:0}}
+</style>
+</head>
+<body>
+<script>
+// ===== НАСТРОЙКИ =====
+const SHOW_SECONDS = 5;   // сколько висит картинка
+const PAUSE_SECONDS = 15; // пауза между картинками
+
+// img — своя картинка или гифка рядом с этим файлом, например "like.gif".
+// Если img пустой, показывается эмодзи.
+const ITEMS = [
+  {text:"Подписываемся!",   emoji:"🔔", img:"", color:"#e8175d", anim:"up"},
+  {text:"Ставим лайки!",    emoji:"❤️", img:"", color:"#ff3b30", anim:"pop"},
+  {text:"Пишите в чат!",    emoji:"💬", img:"", color:"#0066ff", anim:"side"},
+  {text:"Поддержите стрим!",emoji:"🎁", img:"", color:"#7a2cf0", anim:"up"},
+];
+// =====================
+
+if (location.search.includes("green")) document.body.classList.add("green");
+
+let next = 0, timer;
+
+function show(i){
+  clearTimeout(timer);
+  document.querySelector(".card")?.remove();
+  const it = ITEMS[i];
+
+  const card = document.createElement("div");
+  card.className = "card " + it.anim;
+
+  const icon = document.createElement(it.img ? "img" : "div");
+  icon.className = "icon";
+  const useEmoji = () => {
+    const d = document.createElement("div");
+    d.className = "icon"; d.textContent = it.emoji;
+    icon.replaceWith(d);
+  };
+  if (it.img) { icon.onerror = useEmoji; icon.src = it.img; }
+  else icon.textContent = it.emoji;
+
+  const text = document.createElement("div");
+  text.className = "text";
+  text.style.setProperty("--c", it.color);
+  text.textContent = it.text;
+
+  card.append(icon, text);
+  document.body.append(card);
+  burst(it.emoji);
+
+  next = (i + 1) % ITEMS.length;
+  timer = setTimeout(() => {
+    card.classList.add("out");
+    timer = setTimeout(() => { card.remove(); timer = setTimeout(() => show(next), PAUSE_SECONDS*1000); }, 450);
+  }, SHOW_SECONDS*1000);
+}
+
+function burst(emoji){
+  for (let n = 0; n < 14; n++){
+    const p = document.createElement("div");
+    p.className = "fly";
+    p.textContent = emoji;
+    p.style.left = Math.random()*90 + "vw";
+    p.style.animationDelay = Math.random()*1.2 + "s";
+    p.onanimationend = () => p.remove();
+    document.body.append(p);
+  }
+}
+
+// Клавиши 1–4 показывают картинку вручную (когда окно активно)
+addEventListener("keydown", e => {
+  const i = Number(e.key) - 1;
+  if (ITEMS[i]) show(i);
+});
+
+show(0);
+</script>
+</body>
+</html>
